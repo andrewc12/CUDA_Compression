@@ -55,25 +55,20 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
-// #include "cuPrintf.cu"
-#include <sys/time.h>
 
 /***************************************************************************
  *                             CUDA FILES
  ***************************************************************************/
 #include <assert.h>
 #include <cuda.h>
-// #include "cuPrintf.cu"
+#include <cuda_runtime.h>
 
 /***************************************************************************
  *                            GLOBAL VARIABLES
  ***************************************************************************/
-// unsigned char * decompressed_buffer;
-
-// unsigned char * init_in_d;
-// unsigned char * init_out_d;
 
 /***************************************************************************
  *                               PROTOTYPES
@@ -106,15 +101,12 @@ __global__ void DecodeKernel(unsigned char *in_d, unsigned char *out_d,
   // cyclic buffer sliding window of already read characters //
   unsigned char slidingWindow[WINDOW_SIZE];
   unsigned char uncodedLookahead[MAX_CODED];
-  // unsigned char writebuf[8];
 
   int nextChar;            /* next char in sliding window */
   deencoded_string_t code; /* offset/length code for string */
 
   // 8 code flags and encoded strings //
   unsigned char flags, flagsUsed;
-  // int nextEncoded;                // index into encodedData //
-  // deencoded_string_t matchData;
   int i, c;
 
   // initialize variables
@@ -122,7 +114,6 @@ __global__ void DecodeKernel(unsigned char *in_d, unsigned char *out_d,
   flagsUsed = 7;
   nextChar = 0;
 
-  // long lSize=PCKTSIZE;
   int filepoint = 0;
   int wfilepoint = 0;
 
@@ -237,8 +228,6 @@ int decompression_kernel_wrapper(unsigned char *buffer, int buf_length,
   padsize = (buffer[buf_length - 2] << 8);
   padsize = padsize ^ (buffer[buf_length - 1]);
 
-  // printf("orig size: %d %d\n",origsize,padsize);
-
   numblocks = lSize / ((numThreads)*PCKTSIZE);
 
   // get number of SMs on this GPU
@@ -274,11 +263,8 @@ int decompression_kernel_wrapper(unsigned char *buffer, int buf_length,
 
   int *error_d;
 
-  // cudaMalloc((void **) &print_d, sizeof(char)*numThreads);
   cudaMalloc((void **)&error_d, sizeof(int));
 
-  // cudaMemcpy(print_d, print_cpu,
-  // sizeof(char)*numThreads,cudaMemcpyHostToDevice);
   cudaMemcpy(error_d, error_c, sizeof(int), cudaMemcpyHostToDevice);
   decheckCUDAError("mem copy0");
 
@@ -296,21 +282,16 @@ int decompression_kernel_wrapper(unsigned char *buffer, int buf_length,
              cudaMemcpyHostToDevice);
   decheckCUDAError("mem copy1");
 
-  // cudaPrintfInit();
-
   // decompression kernel
   DecodeKernel<<<numblocks, numThreads>>>(in_d, out_d, error_d, sizearr_d,
                                           numThreads);
 
   // Check for any CUDA errors
   decheckCUDAError("kernel invocation");
-  // printf(" kernel done\n");
 
   // copy memory back
-  cudaMemcpy(buffer /*decompressed_buffer*/, out_d,
-             sizeof(char) * (lSize - padsize), cudaMemcpyDeviceToHost);
-  // cudaMemcpy(print_cpu, print_d, sizeof(char)*numThreads,
-  // cudaMemcpyDeviceToHost);
+  cudaMemcpy(buffer, out_d, sizeof(char) * (lSize - padsize),
+             cudaMemcpyDeviceToHost);
   decheckCUDAError("mem copy2");
 
   cudaMemcpy(error_c, error_d, sizeof(int), cudaMemcpyDeviceToHost);
@@ -325,12 +306,11 @@ int decompression_kernel_wrapper(unsigned char *buffer, int buf_length,
 
   // free cuda memory
   cudaFree(in_d);
-  // cudaFree(print_d);
   cudaFree(error_d);
   cudaFree(out_d);
   cudaFree(sizearr_d);
-  // free(print_cpu);
   free(error_c);
+  free(sizearr);
 
   return 1;
 }
