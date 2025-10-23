@@ -57,7 +57,6 @@
 #include "gpu_compress.h"
 #include <pthread.h>
 #include <unistd.h>
-//#include "cuPrintf.cu"
 #include <sys/time.h>
 
 
@@ -66,19 +65,11 @@
 ***************************************************************************/
 #include <assert.h>
 #include <cuda.h>
-//#include "cuPrintf.cu"
- 
+#include <cuda_runtime.h>
 
 /***************************************************************************
 *                            GLOBAL VARIABLES
 ***************************************************************************/
-//unsigned char * decompressed_buffer; 
-
-//unsigned char * init_in_d;	
-//unsigned char * init_out_d;
-
-texture<unsigned char, 1, cudaReadModeElementType> in_d_tex;
-
 cudaStream_t * streams;
 int instreams = 16;
 int nstreams = 4*instreams;
@@ -220,16 +211,13 @@ __global__ void EncodeKernel(unsigned char * in_d, unsigned char * out_d, int SI
 	//* buffer.
 	//*********************************************************************** //
   
-	//uncodedLookahead[tx] = tex1Dfetch(in_d_tex, bx * PCKTSIZE + tx); //in_d[bx * PCKTSIZE + tx];
 	uncodedLookahead[tx] = in_d[bx * PCKTSIZE + tx];
 	filepoint+=MAX_CODED;
 	
 	slidingWindow[ (windowHead + WINDOW_SIZE ) % (WINDOW_SIZE + MAX_CODED) ] = uncodedLookahead[uncodedHead];
-	//tex1Dfetch(in_d_tex, bx * PCKTSIZE + tx);//uncodedLookahead[uncodedHead];
 	
 	__syncthreads(); 
 	
-	//uncodedLookahead[MAX_CODED+tx] = tex1Dfetch(in_d_tex, bx * PCKTSIZE + filepoint + tx); //in_d[bx * PCKTSIZE + filepoint + tx];
 	uncodedLookahead[MAX_CODED+tx] = in_d[bx * PCKTSIZE + filepoint + tx];
 	filepoint+=MAX_CODED;
 	
@@ -281,22 +269,13 @@ __global__ void EncodeKernel(unsigned char * in_d, unsigned char * out_d, int SI
 		
 		__syncthreads(); 	
 
-				
-		//if(lastcheck==1)
-		//{
-		//	break;			
-		//}	
-		
-		//if(!lastcheck)
 		{
 			if(filepoint<PCKTSIZE){
-				//uncodedLookahead[(uncodedHead+ MAX_CODED)% (MAX_CODED*2)] = tex1Dfetch(in_d_tex, bx * PCKTSIZE + filepoint + tx);
 				uncodedLookahead[(uncodedHead+ MAX_CODED)% (MAX_CODED*2)] = in_d[bx * PCKTSIZE + filepoint + tx];
 				filepoint+=MAX_CODED;
 				
 				//find the location for the thread specific view of window
 				slidingWindow[ (windowHead + WINDOW_SIZE ) % (WINDOW_SIZE + MAX_CODED) ] = uncodedLookahead[uncodedHead];
-				//__syncthreads(); 	
 			}
 			else{
 				lastcheck++;				
@@ -385,15 +364,13 @@ void deleteGPUStreams()
 	for (int i = 0; i < nstreams; ++i) 
 	{
 		cudaStreamDestroy(streams[i]);	
-		checkCUDAError("deleteCPUmem func, cudaStreamDestroy" + i);
+		checkCUDAError("deleteCPUmem func, cudaStreamDestroy");
 	}
 }
 
 void initGPU()
 {
-	//cudaDeviceReset();
 	cudaSetDevice(0);
-	//cudaSetDeviceFlags(cudaDeviceScheduleAuto);
 	checkCUDAError("initialize GPU");
 	streams = (cudaStream_t*) malloc(nstreams * sizeof(cudaStream_t));
     for(int i = 0; i < nstreams; i++) {
@@ -414,7 +391,6 @@ int streams_in_GPU(){
 
 int onestream_finish_GPU(int index)
 {
-	//cudaStreamSynchronize(streams[(index+1)*instreams -1]);
 	int check = (index+1)*instreams-1;
 	if (check == instreams * nstreams)
 		check = check -1;
@@ -431,7 +407,7 @@ int compression_kernel_wrapper(unsigned char *buffer, int buf_length, unsigned c
 	int numblocks = (buf_length / (PCKTSIZE*instreams)) + (((buf_length % (PCKTSIZE*instreams))>0)?1:0);
 	int i=0;
 
-	cudaFuncSetCacheConfig(EncodeKernel, cudaFuncCachePreferL1);//cudaFuncCachePreferShared);
+	cudaFuncSetCacheConfig(EncodeKernel, cudaFuncCachePreferL1);
 
 	for(i = 0; i < instreams; i++)
 	{
@@ -571,10 +547,6 @@ int aftercompression_wrapper(unsigned char * buffer, int buf_length, unsigned ch
 		
 	int comptookmore = 0;
 
-	//struct timeval t1_start,t1_end;
-	//double alltime;
-
-	//gettimeofday(&t1_start,0);
 	// allocate memory to contain the header of the file:
 	int * header;
 	header = (int *)malloc (sizeof(int)*(buf_length/PCKTSIZE));
@@ -601,7 +573,7 @@ int aftercompression_wrapper(unsigned char * buffer, int buf_length, unsigned ch
 	}
 
 
-	int i=0, j=0, k=0;//, m=0, temptot=0, tempj=0;
+	int i=0, j=0, k=0;
 	void *status;
 
 	for(l=0;l<NWORKERS;l++){
