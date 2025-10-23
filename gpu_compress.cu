@@ -75,8 +75,6 @@
 // unsigned char * init_in_d;
 // unsigned char * init_out_d;
 
-texture<unsigned char, 1, cudaReadModeElementType> in_d_tex;
-
 cudaStream_t *streams;
 int instreams = 16;
 int nstreams = 4 * instreams;
