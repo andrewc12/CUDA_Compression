@@ -283,12 +283,12 @@ queue *queueInit(int maxit, int numb, int bsize) {
   buffer = (unsigned char **)malloc((numblocks) * sizeof(unsigned char *));
   if (buffer == NULL) {
     printf("Error: malloc could not allocate buffer\n");
-    return;
+    return NULL;
   }
   bufferout = (unsigned char **)malloc((numblocks) * sizeof(unsigned char *));
   if (bufferout == NULL) {
     printf("Error: malloc could not allocate bufferout\n");
-    return;
+    return NULL;
   }
 
   /* for each pointer, allocate storage for an array of chars */
@@ -324,7 +324,7 @@ queue *queueInit(int maxit, int numb, int bsize) {
   q->ledger = (int *)malloc((numblocks) * sizeof(int));
   if (q->ledger == NULL) {
     printf("Error: malloc could not allocate q->ledger\n");
-    return;
+    return NULL;
   }
 
   for (i = 0; i < (numblocks); i++) {

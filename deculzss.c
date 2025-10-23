@@ -198,12 +198,12 @@ dequeue *dequeueInit(int size, int numchnks, int pad) {
   buffer = (unsigned char **)malloc((NUMBUF) * sizeof(unsigned char *));
   if (buffer == NULL) {
     printf("Error: malloc could not allocate buffer\n");
-    return;
+    return NULL;
   }
   bufferout = (unsigned char **)malloc((NUMBUF) * sizeof(unsigned char *));
   if (bufferout == NULL) {
     printf("Error: malloc could not allocate bufferout\n");
-    return;
+    return NULL;
   }
   // DONT HAVE TO ALLOCATE MEM
   // IT IS GIVEN BY THE PROGRAM ANYWAYS
@@ -234,7 +234,7 @@ dequeue *dequeueInit(int size, int numchnks, int pad) {
   q->ledger = (int *)malloc((NUMBUF) * sizeof(int));
   if (q->ledger == NULL) {
     printf("Error: malloc could not allocate q->ledger\n");
-    return;
+    return NULL;
   }
 
   /* for each initialize */

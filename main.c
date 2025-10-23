@@ -176,7 +176,7 @@ int main(int argc, char *argv[]) {
       printf(" Usage for compression: ./main -i {inputfile} -o {outputfile}\n");
       printf(" Usage for decompression: ./main -d 1 -i {inputfile} -o "
              "{outputfile}\n");
-      return;
+      return 0;
 
       // case 'b':       /* buf size */
       // buffersize = atoi(optarg);
@@ -190,7 +190,7 @@ int main(int argc, char *argv[]) {
     printf(" Usage for compression: ./main -i {inputfile} -o {outputfile}\n");
     printf(" Usage for decompression: ./main -d 1 -i {inputfile} -o "
            "{outputfile}\n");
-    return;
+    return 0;
   }
 
   if ((filein = fopen(inputfilename, "rb")) == NULL) {
@@ -219,7 +219,7 @@ int main(int argc, char *argv[]) {
 
     printf("\tThroughput for  %dMB is :\t%lfMbps \n", sizeinmb,
            (sizeinmb * 8) / alltime);
-    return;
+    return 0;
   }
 
   printf("file size:%d", totalsize);
@@ -227,7 +227,7 @@ int main(int argc, char *argv[]) {
 
   if (totalsize < BUFSIZE) {
     printf(", too small to benefit from GPU\n");
-    return;
+    return 0;
   } else
 
   {
