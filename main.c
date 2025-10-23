@@ -61,20 +61,20 @@
 #define MINSIZE 65536   // 335544321 // //1MB size for minimum process
 #define BUFSIZE 1048576 // 65536 //1MB size for buffers
 
-struct timeval tall_start, tall_end;
-double alltime_signal;
-int loopcount = 0;
-queue *fifo;
-char *inputfilename;
-char *outputfilename;
-int maxiters = 0;
-int padding = 0;
-int numbls = 0;
-int blsize = 0;
-int totalsize = 0;
-unsigned int *bookkeeping;
-int decomp = 0;
-int buffersize = 0;
+static struct timeval tall_start, tall_end;
+static double alltime_signal;
+static int loopcount = 0;
+static queue *fifo;
+static char *inputfilename;
+static char *outputfilename;
+static int maxiters = 0;
+static int padding = 0;
+static int numbls = 0;
+static int blsize = 0;
+static int totalsize = 0;
+static unsigned int *bookkeeping;
+static int decomp = 0;
+static int buffersize = 0;
 
 // Define the function to be called when ctrl-c (SIGINT) signal is sent to
 // process

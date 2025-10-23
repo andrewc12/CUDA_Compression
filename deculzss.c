@@ -54,15 +54,15 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-pthread_t congpu, concpu;
+static pthread_t congpu, concpu;
 
 extern unsigned char *decompressed_buffer;
 
 // int loopnum=0;
-int bsize = 0;
-int nchunks = 0;
-int paddingsize = 0;
-char *outfile;
+static int bsize = 0;
+static int nchunks = 0;
+static int paddingsize = 0;
+static char *outfile;
 
 void *degpu_consumer(void *q) {
 

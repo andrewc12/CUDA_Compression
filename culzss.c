@@ -55,16 +55,16 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-pthread_t congpu, constr, concpu, consend;
+static pthread_t congpu, constr, concpu, consend;
 
-int loopnum = 0;
-int maxiterations = 0;
-int numblocks = 0;
-int blocksize = 0;
-char *outputfilename;
-unsigned int *bookkeeping;
+static int loopnum = 0;
+static int maxiterations = 0;
+static int numblocks = 0;
+static int blocksize = 0;
+static char *outputfilename;
+static unsigned int *bookkeeping;
 
-int exit_signal = 0;
+static int exit_signal = 0;
 
 int getloopcount() { return loopnum; }
 

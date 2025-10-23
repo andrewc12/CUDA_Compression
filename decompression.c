@@ -58,14 +58,14 @@
 #include <unistd.h>
 // #include "decompression.h"
 
-struct timeval tall_start, tall_end;
-double alltime_signal;
+static struct timeval tall_start, tall_end;
+static double alltime_signal;
 // int loopcount=0;
-dequeue *fifo;
-char *inputfile;
-char *outfile;
-int bufsize = 0;
-int numbufs = 0;
+static dequeue *fifo;
+static char *inputfile;
+static char *outfile;
+static int bufsize = 0;
+static int numbufs = 0;
 
 void *receiver(void *q) {
 
