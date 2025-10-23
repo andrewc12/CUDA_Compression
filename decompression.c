@@ -57,14 +57,14 @@
 #include <sys/socket.h>
 //#include "decompression.h"
 
-struct timeval tall_start,tall_end;
-double alltime_signal;
+static struct timeval tall_start,tall_end;
+static double alltime_signal;
 //int loopcount=0;
-dequeue *fifo;	
-char * inputfile;
-char * outfile;
-int bufsize=0;
-int numbufs=0;
+static dequeue *fifo;	
+static char * inputfile;
+static char * outfile;
+static int bufsize=0;
+static int numbufs=0;
 
 void *receiver (void *q)
 {
@@ -118,6 +118,7 @@ void *receiver (void *q)
 
 	}
 	fclose(inFile);
+	free(readsize);
 	return (NULL);
 }
 
@@ -170,8 +171,4 @@ int decompression(char * filename, int size,char * outfilename)
 	//exit
 	return 0;
 
-} 
-
-
-
-
+}

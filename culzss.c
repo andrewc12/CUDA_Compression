@@ -54,16 +54,16 @@
 #include <sys/time.h>
 #include <string.h>
 
-pthread_t congpu, constr, concpu, consend;
+static pthread_t congpu, constr, concpu, consend;
 
-int loopnum=0;
-int maxiterations=0;
-int numblocks=0;
-int blocksize=0;
-char * outputfilename;
-unsigned int * bookkeeping;
+static int loopnum=0;
+static int maxiterations=0;
+static int numblocks=0;
+static int blocksize=0;
+static char * outputfilename;
+static unsigned int * bookkeeping;
 
-int exit_signal = 0;
+static int exit_signal = 0;
 
 
 int getloopcount(){
@@ -290,12 +290,12 @@ queue *queueInit (int maxit,int numb,int bsize)
 	buffer = (unsigned char **)malloc((numblocks) * sizeof(unsigned char *));
 	if (buffer == NULL) {
 		printf("Error: malloc could not allocate buffer\n");
-		return;
+		return NULL;
 	}
 	bufferout = (unsigned char **)malloc((numblocks) * sizeof(unsigned char *));
 	if (bufferout == NULL) {
 		printf("Error: malloc could not allocate bufferout\n");
-		return;
+		return NULL;
 	}
 	  
 	/* for each pointer, allocate storage for an array of chars */
@@ -323,7 +323,7 @@ queue *queueInit (int maxit,int numb,int bsize)
 	q->ledger = (int *)malloc((numblocks) * sizeof(int));
 	if (q->ledger == NULL) {
 		printf("Error: malloc could not allocate q->ledger\n");
-		return;
+		return NULL;
 	}
 
 	for (i = 0; i < (numblocks); i++) {
@@ -416,5 +416,3 @@ void join_comp_threads()
 	pthread_join (consend, NULL);
 	exit_signal = 3;
 }
-
-

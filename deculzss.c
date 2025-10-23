@@ -53,15 +53,15 @@
 #include "deculzss.h"
 #include <sys/time.h>
 
-pthread_t congpu, concpu;
+static pthread_t congpu, concpu;
 
 extern unsigned char * decompressed_buffer; 
 
 //int loopnum=0;
-int bsize = 0;
-int nchunks = 0;
-int paddingsize = 0;
-char * outfile;
+static int bsize = 0;
+static int nchunks = 0;
+static int paddingsize = 0;
+static char * outfile;
 
 void *degpu_consumer (void *q)
 {
@@ -203,12 +203,12 @@ dequeue *dequeueInit (int size, int numchnks,int pad)
 	buffer = (unsigned char **)malloc((NUMBUF) * sizeof(unsigned char *));
 	if (buffer == NULL) {
 		printf("Error: malloc could not allocate buffer\n");
-		return;
+		return NULL;
 	}
 	bufferout = (unsigned char **)malloc((NUMBUF) * sizeof(unsigned char *));
 	if (bufferout == NULL) {
 		printf("Error: malloc could not allocate bufferout\n");
-		return;
+		return NULL;
 	}
 	//DONT HAVE TO ALLOCATE MEM
 	//IT IS GIVEN BY THE PROGRAM ANYWAYS
@@ -233,7 +233,7 @@ dequeue *dequeueInit (int size, int numchnks,int pad)
 	q->ledger = (int *)malloc((NUMBUF) * sizeof(int));
 	if (q->ledger == NULL) {
 		printf("Error: malloc could not allocate q->ledger\n");
-		return;
+		return NULL;
 	}
 
 	/* for each initialize */
@@ -290,13 +290,3 @@ void join_decomp_threads()
 	pthread_join (congpu, NULL);
 	pthread_join (concpu, NULL);
 }
-
-
-
-
-
-
-
-
-
-
