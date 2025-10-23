@@ -15,7 +15,7 @@ culzss: culzss.c culzss.h
 	$(NVCC) $(CFLAGS) -c -o culzss.o culzss.c 
 
 gpu_compress: gpu_compress.cu gpu_compress.h
-	$(NVCC) $(CFLAGS) -O3 $(CUDA_ARCH) -c -o gpu_compress.o gpu_compress.cu       
+	$(NVCC) $(CFLAGS) $(CUDA_ARCH) -c -o gpu_compress.o gpu_compress.cu       
 
 deculzss: deculzss.c deculzss.h 
 	$(NVCC) $(CFLAGS) -c -o deculzss.o deculzss.c
